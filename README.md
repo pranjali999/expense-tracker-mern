@@ -68,7 +68,6 @@ Tests cover create/list/filter/update/delete, validation failures, malformed JSO
 ## Screenshots
 ![Main page](screenshots/main.png)
 ![Validation error](screenshots/validation-final.png)
-(screenshots/validation1.png)
 ![Filters](screenshots/filter.png)
 ![Passing tests](screenshots/test.png)
 
