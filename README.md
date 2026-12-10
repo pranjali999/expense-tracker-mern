@@ -45,7 +45,7 @@ client/src/  components/ (ExpenseForm, ExpenseList, Summary)  api.js  App.jsx
 Prerequisites: Node 18+, MongoDB running locally (or a MongoDB Atlas URI).
 
 ```bash
-git clone <your-repo-url> && cd expense-tracker
+git clone <repo url> && cd expense-tracker
 
 # backend
 cd server
@@ -68,8 +68,9 @@ Tests cover create/list/filter/update/delete, validation failures, malformed JSO
 ## Screenshots
 ![Main page](screenshots/main.png)
 ![Validation error](screenshots/validation.png)
+(screenshots/validation1.png)
 ![Filters](screenshots/filter.png)
-![Passing tests](screenshots/tests.png)
+![Passing tests](screenshots/test.png)
 
 ## Known limitations
 - No authentication; all expenses are shared (single-user app)
@@ -78,7 +79,6 @@ Tests cover create/list/filter/update/delete, validation failures, malformed JSO
 - Frontend has no automated tests (only manual testing)
 - The Summary panel always shows all-time totals, not the filtered view
 
-## AI development experience – Code0
 ## AI development experience – Code0
 
 I used the **CodeZero (Code0) VS Code extension** with the OpenRouter free model. For each task I read the plan or answer before accepting anything, and then tested the result myself. Below are the tasks, with what I verified independently.
@@ -110,5 +110,6 @@ I used the **CodeZero (Code0) VS Code extension** with the OpenRouter free model
 - **Outcome:** the date filter is covered by automated tests, and the inclusive-To-date bug cannot return unnoticed.all (23) test passed.
 - ![Passing tests](screenshots/tests-passed.png)
 
-Built by Pranjali Pranesh Yeotikar.
+
+- Built by Pranjali Pranesh Yeotikar.
 
