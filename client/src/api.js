@@ -15,8 +15,15 @@ async function request(url, options) {
 
 export const CATEGORIES = ['Food', 'Transport', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Other'];
 
-export const getExpenses = (category) =>
-  request(category ? `${BASE}?category=${encodeURIComponent(category)}` : BASE);
+export const getExpenses = ({ category, from, to } = {}) => {
+  const params = new URLSearchParams();
+  if (category) params.set('category', category);
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const qs = params.toString();
+  return request(qs ? `${BASE}?${qs}` : BASE);
+};
+
 export const getSummary = () => request(`${BASE}/summary`);
 export const createExpense = (body) => request(BASE, { method: 'POST', body: JSON.stringify(body) });
 export const updateExpense = (id, body) =>
