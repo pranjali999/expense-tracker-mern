@@ -58,6 +58,48 @@ describe('GET /api/expenses', () => {
     expect(food.body).toHaveLength(1);
     expect(food.body[0].title).toBe('Lunch');
   });
+
+  it('filters by from date only', async () => {
+    await Expense.create([
+      { ...valid, title: 'Day 1', date: '2025-01-01' },
+      { ...valid, title: 'Day 2', date: '2025-01-03' },
+    ]);
+    const res = await request(app).get('/api/expenses?from=2025-01-02');
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].title).toBe('Day 2');
+  });
+
+  it('filters by to date only', async () => {
+    await Expense.create([
+      { ...valid, title: 'Day 1', date: '2025-01-01' },
+      { ...valid, title: 'Day 2', date: '2025-01-03' },
+    ]);
+    const res = await request(app).get('/api/expenses?to=2025-01-02');
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].title).toBe('Day 1');
+  });
+
+  it('filters by both from and to dates', async () => {
+    await Expense.create([
+      { ...valid, title: 'Day 1', date: '2025-01-01' },
+      { ...valid, title: 'Day 2', date: '2025-01-02' },
+      { ...valid, title: 'Day 3', date: '2025-01-03' },
+    ]);
+    const res = await request(app).get('/api/expenses?from=2025-01-02&to=2025-01-03');
+    expect(res.body).toHaveLength(2);
+    expect(res.body.map(e => e.title).sort()).toEqual(['Day 2', 'Day 3']);
+  });
+
+  it('includes expense dated exactly on the to date (inclusive upper bound)', async () => {
+    await Expense.create([
+      { ...valid, title: 'Before', date: '2025-01-01' },
+      { ...valid, title: 'On To', date: '2025-01-05' },
+      { ...valid, title: 'After', date: '2025-01-06' },
+    ]);
+    const res = await request(app).get('/api/expenses?to=2025-01-05');
+    expect(res.body).toHaveLength(2);
+    expect(res.body.map(e => e.title).sort()).toEqual(['Before', 'On To']);
+  });
 });
 
 describe('PUT /api/expenses/:id', () => {
