@@ -14,9 +14,22 @@ exports.getExpenses = async (req, res, next) => {
     const filter = {};
     if (category) filter.category = category;
     if (from || to) {
+      const fromDate = from ? new Date(from) : null;
+      const toDate = to ? new Date(to) : null;
+      if ((from && isNaN(fromDate)) || (to && isNaN(toDate))) {
+        return res.status(400).json({ message: 'Invalid from/to date format' });
+      }
+      if (fromDate && toDate && fromDate > toDate) {
+        return res.status(400).json({ message: 'From date must be on or before To date' });
+      }
       filter.date = {};
-      if (from) filter.date.$gte = new Date(from);
-      if (to) filter.date.$lte = new Date(to);
+      if (fromDate) filter.date.$gte = fromDate;
+      if (toDate) {
+        // Inclusive of the whole "to" day: less than the next midnight
+        const endExclusive = new Date(toDate);
+        endExclusive.setUTCHours(24, 0, 0, 0);
+        filter.date.$lt = endExclusive;
+      }
     }
     const expenses = await Expense.find(filter).sort({ date: -1, createdAt: -1 });
     res.json(expenses);

@@ -151,3 +151,39 @@ describe('GET /api/expenses/summary', () => {
     expect(res.body.byCategory[0]).toMatchObject({ category: 'Food', total: 150, count: 2 });
   });
 });
+
+describe('GET /api/expenses date range', () => {
+  beforeEach(async () => {
+    await Expense.create([
+      { title: 'Old', amount: 10, date: new Date('2026-12-01T00:00:00Z') },
+      { title: 'Mid', amount: 20, date: new Date('2026-12-05T00:00:00Z') },
+      { title: 'LateOnTo', amount: 30, date: new Date('2026-12-10T15:00:00Z') },
+    ]);
+  });
+
+  it('filters with only from', async () => {
+    const res = await request(app).get('/api/expenses?from=2026-12-05');
+    expect(res.body.map((e) => e.title).sort()).toEqual(['LateOnTo', 'Mid']);
+  });
+  it('filters with only to', async () => {
+    const res = await request(app).get('/api/expenses?to=2026-12-05');
+    expect(res.body.map((e) => e.title).sort()).toEqual(['Mid', 'Old']);
+  });
+  it('filters with both from and to', async () => {
+    const res = await request(app).get('/api/expenses?from=2026-12-02&to=2026-12-09');
+    expect(res.body.map((e) => e.title)).toEqual(['Mid']);
+  });
+  it('includes an expense later in the day on the to date', async () => {
+    const res = await request(app).get('/api/expenses?to=2026-12-10');
+    expect(res.body.map((e) => e.title)).toContain('LateOnTo');
+  });
+  it('rejects an invalid date string', async () => {
+    const res = await request(app).get('/api/expenses?from=garbage');
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Invalid from/to date format');
+  });
+  it('rejects from later than to', async () => {
+    const res = await request(app).get('/api/expenses?from=2026-12-09&to=2026-12-01');
+    expect(res.status).toBe(400);
+  });
+});
